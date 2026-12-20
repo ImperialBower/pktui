@@ -22,3 +22,9 @@
 * **Update**: Recorded the reduced `EquityOptions::max_samples` default (100,000 → 25,000) and the paths it does and does not affect in [OddsCache](/ui/odds-cache.md).
 * **Change**: Win% now renders a whole percent instead of a tenth, in the [table view](/ui/table-view.md) and [replay view](/ui/replay-view.md), because a tenth is below the resolution of the new sampled multiway-preflop estimate.
 * **Note**: pkcore dropped `store` and `terminal` from its default features, removing bundled SQLite, zstd, termion, and pkstate — 19 crates — from pktui's tree. `TableManager` / `TableEvent` are deprecated upstream; pktui uses neither.
+
+## 2026-12-20
+* **Update**: Bumped pkcore `0.11.0` → `0.25.1` and `rand` `0.9` → `0.10` (`Rng::random` moved to `RngExt`). `rust-version` and the CI pin go to `1.100.1`, pkcore's minimum.
+* **Change**: Play and Arena move the button with `PokerSession::advance_button()`, which refuses during a hand. `PlayState::settle_between_hands` now returns `Result`.
+* **Change**: A failed next hand (Enter) or arena step (→) is logged as an error instead of dropped.
+* **Note**: Multiway-preflop Win% values changed (pkcore `0.16.0` sampler seed fix); see [OddsCache](/ui/odds-cache.md).

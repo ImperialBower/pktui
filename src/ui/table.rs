@@ -141,9 +141,7 @@ fn status_to_rows(status: &TableStatus) -> Vec<SeatRow> {
                 crate::ui::sort_hole_cards(&s.cards)
             };
             let seat = u8::try_from(s.seat_number).unwrap_or(u8::MAX);
-            let tag = position_tag(seat, btn, sb, bb)
-                .map(str::to_owned)
-                .unwrap_or_default();
+            let tag = position_tag(seat, btn, sb, bb).map_or_default(str::to_owned);
             let analysis = if folded || hole == "??" || status.board.is_empty() {
                 None
             } else {
@@ -332,9 +330,7 @@ fn seat_rows<F: Fn(u8) -> String>(
             Accent::None
         };
 
-        let tag = position_tag(i, btn, sb, bb)
-            .map(str::to_owned)
-            .unwrap_or_default();
+        let tag = position_tag(i, btn, sb, bb).map_or_default(str::to_owned);
         out.push(SeatRow {
             seat: i,
             name: name_of(i),

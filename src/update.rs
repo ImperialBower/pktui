@@ -234,8 +234,13 @@ pub fn update(app: &mut App, msg: Msg) -> Result<()> {
             }
         }
         Msg::NextHand => {
-            if let AppMode::Play(p) = &mut app.mode {
-                let _ = p.next_hand(&mut app.log);
+            if let AppMode::Play(p) = &mut app.mode
+                && let Err(e) = p.next_hand(&mut app.log)
+            {
+                app.log.push(
+                    crate::log_panel::Severity::Error,
+                    format!("Next hand failed: {e}"),
+                );
             }
         }
         Msg::BetSet(preset) => bet_preset(app, preset),
@@ -298,8 +303,12 @@ pub fn update(app: &mut App, msg: Msg) -> Result<()> {
         Msg::ArenaStep => {
             if let AppMode::Arena(a) = &mut app.mode
                 && a.paused
+                && let Err(e) = a.step(&mut app.log)
             {
-                let _ = a.step(&mut app.log);
+                app.log.push(
+                    crate::log_panel::Severity::Error,
+                    format!("Step failed: {e}"),
+                );
             }
         }
         Msg::ReplayNextHand => {
@@ -410,6 +419,21 @@ mod tests {
         assert!(app.help_visible);
         update(&mut app, Msg::ToggleHelp).unwrap();
         assert!(!app.help_visible);
+    }
+
+    // A refused next hand used to vanish, so the table stalled with no word.
+    #[test]
+    fn next_hand_error_is_logged() {
+        let mut app = App::play_default().unwrap();
+        // The first hand is still live; pretend it finished, so the engine
+        // refuses the start with `HandInProgress`.
+        if let AppMode::Play(p) = &mut app.mode {
+            p.awaiting = Awaiting::HandComplete;
+        }
+        update(&mut app, Msg::NextHand).unwrap();
+        let last = app.log.iter().last().unwrap();
+        assert!(matches!(last.severity, crate::log_panel::Severity::Error));
+        assert!(last.text.contains("Next hand failed"), "log: {}", last.text);
     }
 
     #[test]

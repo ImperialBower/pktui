@@ -13,8 +13,8 @@ use pktui::update::{Msg, update};
 
 #[test]
 fn multiway_showdown_populates_last_showdown_snapshot() {
-    // Sweep a handful of seeds — the engine's internal deck shuffle uses
-    // thread_rng so we can't pin a specific multiway-river outcome. With
+    // Sweep a handful of seeds — `start_hand()` shuffles from OS entropy,
+    // so we can't pin a specific multiway-river outcome. With
     // 32 attempts of 200 ticks each, hitting at least one multiway
     // showdown is statistically certain.
     let mut saw_multiway_showdown = false;

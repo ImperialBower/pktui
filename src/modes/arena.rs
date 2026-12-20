@@ -362,7 +362,7 @@ impl ArenaState {
                         }
                     }
                 }
-                self.session.table.button_up();
+                self.session.advance_button()?;
                 let busted = self.session.eliminate_busted();
                 for s in busted {
                     log.push(Severity::Error, format!("{} eliminated", self.seat_name(s)));
@@ -386,7 +386,7 @@ impl ArenaState {
                     Severity::Info,
                     format!("{returned} chips returned to their stacks"),
                 );
-                self.session.table.button_up();
+                self.session.advance_button()?;
                 let busted = self.session.eliminate_busted();
                 for s in busted {
                     log.push(Severity::Error, format!("{} eliminated", self.seat_name(s)));

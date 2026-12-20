@@ -115,8 +115,7 @@ fn render_street(hand: &HandHistory, street: usize, frame: &mut Frame, area: Rec
             streets
                 .preflop
                 .as_ref()
-                .map(|s| s.actions.iter().collect())
-                .unwrap_or_default(),
+                .map_or_default(|s| s.actions.iter().collect()),
             streets.preflop.as_ref().and_then(|s| s.pot),
         ),
         1 => (
@@ -127,8 +126,7 @@ fn render_street(hand: &HandHistory, street: usize, frame: &mut Frame, area: Rec
             streets
                 .flop
                 .as_ref()
-                .map(|s| s.actions.iter().collect())
-                .unwrap_or_default(),
+                .map_or_default(|s| s.actions.iter().collect()),
             streets.flop.as_ref().and_then(|s| s.pot),
         ),
         2 => (
@@ -139,8 +137,7 @@ fn render_street(hand: &HandHistory, street: usize, frame: &mut Frame, area: Rec
             streets
                 .turn
                 .as_ref()
-                .map(|s| s.actions.iter().collect())
-                .unwrap_or_default(),
+                .map_or_default(|s| s.actions.iter().collect()),
             streets.turn.as_ref().and_then(|s| s.pot),
         ),
         3 => (
@@ -151,8 +148,7 @@ fn render_street(hand: &HandHistory, street: usize, frame: &mut Frame, area: Rec
             streets
                 .river
                 .as_ref()
-                .map(|s| s.actions.iter().collect())
-                .unwrap_or_default(),
+                .map_or_default(|s| s.actions.iter().collect()),
             streets.river.as_ref().and_then(|s| s.pot),
         ),
         _ => {
@@ -207,7 +203,7 @@ fn render_results(hand: &HandHistory, frame: &mut Frame, area: Rect) {
                 .find(|p| p.seat == r.seat)
                 .map_or("?", |p| p.name.as_str());
             let outcome = format!("{:?}", r.outcome).to_lowercase();
-            let net = r.net.map(|n| format!("{n:+.0}")).unwrap_or_default();
+            let net = r.net.map_or_default(|n| format!("{n:+.0}"));
             let hand_str = r.best_hand.as_deref().unwrap_or("");
             lines.push(Line::raw(format!(
                 "  {name:<22}  {outcome:<5}  net={net:>7}  {hand_str}"

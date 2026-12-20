@@ -434,6 +434,11 @@ impl PlayState {
     /// ends when fewer than two funded seats remain, or when the hero's own
     /// seat is empty or broke — the human has nothing left to play with.
     ///
+    /// # Errors
+    ///
+    /// Returns [`crate::Error::Engine`] if a hand is still in progress: the
+    /// button moves only between hands (pkcore `PokerSession::advance_button`).
+    ///
     /// # Examples
     ///
     /// ```
@@ -445,13 +450,14 @@ impl PlayState {
     /// let mut args = PlayArgs::default();
     /// args.game.seed = Some(7);
     /// let mut state = PlayState::new(&args, &mut log).unwrap();
-    /// // A fresh nine-handed table has plenty of funded seats, so the
-    /// // session continues and simply waits for the next hand.
-    /// state.settle_between_hands(&mut log);
+    /// // End the first hand. A nine-handed table has plenty of funded
+    /// // seats, so the session continues and waits for the next hand.
+    /// state.session.abort_hand().unwrap();
+    /// state.settle_between_hands(&mut log).unwrap();
     /// assert!(matches!(state.awaiting, Awaiting::HandComplete));
     /// ```
-    pub fn settle_between_hands(&mut self, log: &mut LogPanel) {
-        self.session.table.button_up();
+    pub fn settle_between_hands(&mut self, log: &mut LogPanel) -> Result<()> {
+        self.session.advance_button()?;
         let busted = self.session.eliminate_busted();
         for seat in busted {
             log.push(
@@ -472,6 +478,7 @@ impl PlayState {
             self.awaiting = Awaiting::HandComplete;
             log.push(Severity::Info, "Press Enter for next hand.".to_string());
         }
+        Ok(())
     }
 
     /// Drives the engine forward by one [`SessionStep`] and updates
@@ -557,7 +564,7 @@ impl PlayState {
                         }
                     }
                 }
-                self.settle_between_hands(log);
+                self.settle_between_hands(log)?;
                 Ok(true)
             }
             SessionStep::Failed(e) => {
@@ -572,7 +579,7 @@ impl PlayState {
                     format!("{returned} chips returned to their stacks"),
                 );
                 self.last_showdown = None;
-                self.settle_between_hands(log);
+                self.settle_between_hands(log)?;
                 Ok(true)
             }
         }
@@ -649,7 +656,7 @@ impl PlayState {
             let _ = writeln!(s, "      cards: \"{cards_str}\"");
             let _ = writeln!(s, "      hand_len: {}", seat.hand.len());
             let _ = writeln!(s, "      hand:");
-            for hc in seat.hand.iter() {
+            for hc in &seat.hand {
                 let vis = if hc.is_up() { "Up" } else { "Down" };
                 let _ = writeln!(
                     s,
@@ -942,8 +949,9 @@ mod tests {
     fn settle_between_hands_waits_for_next_hand_while_seats_are_funded() {
         let mut log = LogPanel::new();
         let mut s = play_with_seed(4);
+        s.session.abort_hand().unwrap();
         s.awaiting = Awaiting::Bot;
-        s.settle_between_hands(&mut log);
+        s.settle_between_hands(&mut log).unwrap();
         assert!(matches!(s.awaiting, Awaiting::HandComplete));
         let text: String = log
             .iter()
@@ -960,13 +968,14 @@ mod tests {
     fn settle_between_hands_ends_the_session_when_the_hero_is_broke() {
         let mut log = LogPanel::new();
         let mut s = play_with_seed(5);
+        s.session.abort_hand().unwrap();
         // Zero the hero's stack: the human has nothing left to play with, so
         // the session is over regardless of how many bots are still funded.
         if let Some(hero) = s.session.table.seats.get_seat_mut(HERO_SEAT) {
             hero.player.chips = 0;
         }
         s.awaiting = Awaiting::Bot;
-        s.settle_between_hands(&mut log);
+        s.settle_between_hands(&mut log).unwrap();
         assert!(matches!(s.awaiting, Awaiting::SessionOver));
         let text: String = log
             .iter()
@@ -976,12 +985,24 @@ mod tests {
         assert!(text.contains("Session over."), "log was: {text}");
     }
 
+    // pkcore 0.25 (EPIC-124a): the session refuses to move the button
+    // during a hand, so a live hand keeps its button.
+    #[test]
+    fn settle_between_hands_during_a_hand_is_refused_and_keeps_the_button() {
+        let mut log = LogPanel::new();
+        let mut s = play_with_seed(6);
+        let before = s.session.table.button;
+        assert!(s.settle_between_hands(&mut log).is_err());
+        assert_eq!(before, s.session.table.button);
+    }
+
     #[test]
     fn settle_between_hands_advances_the_button() {
         let mut log = LogPanel::new();
         let mut s = play_with_seed(6);
+        s.session.abort_hand().unwrap();
         let before = s.session.table.button;
-        s.settle_between_hands(&mut log);
+        s.settle_between_hands(&mut log).unwrap();
         assert_ne!(before, s.session.table.button);
     }
 
