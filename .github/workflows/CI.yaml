@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        rust: [beta, stable, 1.94.1]
+        rust: [beta, stable, 1.100.1]
         include:
           - rust: nightly
     timeout-minutes: 45
