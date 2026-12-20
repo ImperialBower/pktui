@@ -14,6 +14,35 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
 
 ### Changed
 
+- **Requires `pkcore 0.25.1`** (was `0.11.0`) and **`rand 0.10`** (was `0.9`).
+  pkcore `0.25` needs Rust `1.100.1`, so `rust-version` and the CI pin move
+  from `1.94.1` to `1.100.1`. The source changes:
+  - `rand` `0.10` moved `random()` from `Rng` to `RngExt`.
+  - **The button moves with `PokerSession::advance_button()`** in Play and
+    Arena (pkcore EPIC-124a). It refuses during a hand.
+    `PlayState::settle_between_hands` now returns `Result`, and errors if a
+    hand is still in progress.
+
+  What players now see, with no pktui change:
+  - **Illegal moves are refused.** pkcore `0.21` refuses a raise from a
+    player who already acted and now faces a short all-in (TDA 47-A), and
+    a bet over the pot-limit or fixed-limit cap. The action bar still
+    offers them, and the log shows "Rejected: …".
+  - **The button can sit on an empty chair** after a bust (TDA Rule 32,
+    pkcore `0.20.2`). That hand then shows no BTN tag, and possibly no SB
+    tag.
+  - **Multiway-preflop Win% values changed.** pkcore `0.16` fixed a seed
+    bug in its sampler. The numbers are still the same on every redraw.
+  - **Razz winners are now right.** pkcore `0.16` fixed the Razz ranks: a
+    six-low beats a seven-low.
+
+### Fixed
+
+- **A failed next hand or arena step is now logged.** Pressing Enter for the
+  next hand, or `→` to step a paused arena, used to drop an engine error. The
+  table then stalled with no message. Now the log shows "Next hand failed: …"
+  or "Step failed: …".
+
 - **Requires `pkcore 0.11.0`** (was `0.7.0` in `0.0.7`). No pktui source change
   was needed — the crate builds, clippy is clean, and all 224 tests pass — but
   three items from the engine reach pktui:

@@ -21,7 +21,7 @@ pub use play::{Awaiting, BetField, PlayState};
 pub use replay::ReplayState;
 pub use spectate::{ConnState, SpectateMsg, SpectateState};
 
-use rand::Rng;
+use rand::RngExt;
 use rand::SeedableRng;
 use rand::rngs::SmallRng;
 
@@ -63,7 +63,7 @@ mod tests {
 
     #[test]
     fn deterministic_for_same_seed() {
-        use rand::Rng;
+        use rand::RngExt;
         let (mut a, _) = seeded_rng(Some(7));
         let (mut b, _) = seeded_rng(Some(7));
         let av: u64 = a.random();

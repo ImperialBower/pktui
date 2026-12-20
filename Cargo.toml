@@ -1,8 +1,8 @@
 [package]
 name = "pktui"
-version = "0.11.0"
+version = "0.25.1"
 edition = "2024"
-rust-version = "1.94.1"
+rust-version = "1.100.1"
 # Not publishable: the `pkdealer_proto` dependency is a cross-repo git
 # dependency, which crates.io disallows. Marking this private also lets
 # cargo-deny's `allow-wildcard-paths` apply to that git dependency.
@@ -16,11 +16,11 @@ ratatui = "0.30.0"
 crossterm = "0.29"
 clap = { version = "4.6", features = ["derive"] }
 color-eyre = "0.6"
-rand = "0.9"
+rand = "0.10"
 serde = { version = "1.0", features = ["derive"] }
 toml = "0.8"
 dirs = "6"
-pkcore = { version = "0.11.0", features = ["bot-profiles", "hand-histories", "equity"] }
+pkcore = { version = "0.25.1", features = ["bot-profiles", "hand-histories", "equity"] }
 tokio = { version = "1", features = ["rt", "time"] }
 tonic = { version = "0.12", features = ["transport"] }
 # pkdealer_proto lives in the pkdealer workspace (formerly named "pkgrpc"). It is

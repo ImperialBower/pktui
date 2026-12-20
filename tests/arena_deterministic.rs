@@ -8,8 +8,8 @@
 //!   panicking.
 //!
 //! We do NOT assert that the action sequence is identical across runs of
-//! the same seed, because `pkcore`'s deck shuffle uses `rand::thread_rng()`
-//! internally — that's an engine concern, not a UI concern.
+//! the same seed, because `PokerSession::start_hand()` shuffles from OS
+//! entropy. Only the bot roster and the bot decisions follow the seed.
 
 use std::time::Duration;
 

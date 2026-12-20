@@ -25,7 +25,9 @@ Only the **multiway preflop** path (3–10 seats) is sampled; heads-up preflop
 uses pkcore's exact `SortedHeadsUp` lookup, and flop / turn / river enumerate
 exactly. From pkcore `0.11.0` that sampled path defaults to 25,000 samples
 (was 100,000), so its worst-case error is ~0.7 pp rather than ~0.3 pp — enough
-for an honest whole percent, not for a decimal place.
+for an honest whole percent, not for a decimal place. pkcore `0.16.0` fixed a
+seed bug in its Monte Carlo sampler, so on pkcore `0.25.1` the multiway-preflop
+numbers differ from `0.11.0`; they are still the same on every redraw.
 `Game::street_equities()` accepts no `EquityOptions`, so raising the count
 would mean bypassing it. pktui instead renders the Win% column as a whole
 percent (`82%`), in both the [table view](/ui/table-view.md) and the

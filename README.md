@@ -63,7 +63,7 @@ If `--small-bet` / `--big-bet` are omitted for stud-family, they fall back
 to `--small-blind` / `--big-blind` so the existing NLHE defaults still
 produce a playable Stud / Razz table.
 
-`pktui` uses Rust edition 2024 and pins `rust-version = 1.94.1`. The
+`pktui` uses Rust edition 2024 and pins `rust-version = 1.100.1` (pkcore `0.25` needs it). The
 [`Cargo.toml`](Cargo.toml) declares `pkcore` as a `crates.io` dependency but
 overrides it with `[patch.crates-io] pkcore = { path = "../pkcore" }` so
 local engine work is picked up without publishing. Comment out the patch
